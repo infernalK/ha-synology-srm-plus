@@ -239,6 +239,12 @@
       },
       "dhcp_pool": {
         "name": "DHCP pool usage {network}"
+      },
+      "vpn_connections": {
+        "name": "VPN connections"
+      },
+      "vpn_clients": {
+        "name": "{protocol} clients"
       }
     },
     "binary_sensor": {
@@ -259,6 +265,9 @@
       },
       "wifi_mac_filter": {
         "name": "{network} MAC filter active"
+      },
+      "vpn_server": {
+        "name": "VPN server {protocol} enabled"
       }
     },
     "event": {

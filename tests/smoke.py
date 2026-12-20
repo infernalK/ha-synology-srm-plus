@@ -119,6 +119,11 @@ DATA = {
         {"clid": "AA:BB:CC:00:00:03", "hostname": "NAS", "ip": "192.0.2.11"},
         {"clid": "AA:BB:CC:00:00:09", "hostname": "Printer", "ip": "192.0.2.250"},
     ]}},
+    "vpn_connections": {"total": 1, "cnt_list": [
+        {"user": "alice", "protocol": "OpenVPN", "client_ip": "198.51.100.7", "assigned_ip": "10.8.0.2",
+         "password": "hunter2", "traffic": {"in": 1, "out": 2}}]},
+    "vpn_openvpn": {"enable": True, "port": 1194, "client_num": 1},
+    "vpn_pptp": {"enable": False, "port": 1723, "client_num": 0},
     "safe_devices": {"config_groups": [{"config_group_id": 2, "devices": ["AA:BB:CC:00:00:01", "aa:bb:cc:00:00:04", "aa:bb:cc:00:00:77"]}]},
     "safe_device_time": {"config_groups": [{"config_group_id": 2, "device_timespent": {
         "aa:bb:cc:00:00:01": {"total_spent": {"normal": 42, "reward": 0}}}}]},
@@ -184,6 +189,14 @@ def main() -> int:
     assert leases[0]["name"] == "Laptop" and leases[0]["online"] and not leases[0]["reserved"], leases
     resv = next(d for _, d in descriptions if d.key == "dhcp_reservations").attrs_fn(DATA)["reservations"]
     assert [r["name"] for r in resv] == ["NAS", "Printer"] and resv[0]["in_pool"] and not resv[1]["in_pool"], resv
+
+    # VPN Plus
+    assert values_of(descriptions, "vpn_connections") == 1
+    session = next(d for _, d in descriptions if d.key == "vpn_connections").attrs_fn(DATA)["sessions"][0]
+    assert session["user"] == "alice" and "password" not in session and "traffic" not in session, session
+    assert values_of(descriptions, "vpn_clients_openvpn") == 1
+    assert values_of(descriptions, "vpn_server_openvpn") is True and values_of(descriptions, "vpn_server_pptp") is False
+    assert not any(d.key == "vpn_server_l2tp" for _, d in descriptions), "a service the router lacks has no sensor"
 
     kids = next(d for _, d in descriptions if d.key == "safe_time_2")
     devices = kids.attrs_fn(DATA)["devices"]

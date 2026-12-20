@@ -2,6 +2,10 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
+## Unreleased
+
+- VPN Plus server (issue #1): a *VPN connections* sensor (number of connected users, with the sessions as an attribute, kept out of the history), one *VPN server <protocol> enabled* binary sensor and one *<protocol> clients* sensor per protocol (SSL VPN, OpenVPN, L2TP/IPsec, PPTP, SSTP). Read only if the router offers the APIs; fields that look like secrets are dropped from the sessions.
+
 ## 0.6.2
 
 - Clients card: `groups: [5G]` now also matches `5G-1` and `5G-2` on tri-band models (before, it showed no client). Exact names such as `5G-2` still select a single radio.

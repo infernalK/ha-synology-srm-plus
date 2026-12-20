@@ -20,6 +20,7 @@ from .sensors_clients import _client_descriptions, _wifi_descriptions
 from .sensors_lan import _lan_descriptions
 from .sensors_safe import _safe_descriptions
 from .sensors_security import _security_descriptions
+from .sensors_vpn import _vpn_descriptions
 from .sensors_system import (
     STATIC_REQUIRES,
     STATIC_SENSORS,
@@ -44,6 +45,7 @@ def _dynamic_descriptions(data: dict[str, Any]) -> list[SrmSensorDescription]:
         *_lan_descriptions(data),
         *_wifi_descriptions(data),
         *_network_descriptions(data),
+        *_vpn_descriptions(data),
     ]
 
     for node in _dig(data.get("system_info"), "nodes") or []:
