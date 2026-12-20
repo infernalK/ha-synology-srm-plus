@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · **Français**
 
-## Non publié
+## 0.7.0
 
 - Serveur VPN Plus (issue #1) : un capteur *Connexions VPN* (nombre d'utilisateurs connectés, sessions en attribut, hors historique), un capteur binaire *Serveur VPN <protocole> activé* et un capteur *Clients <protocole>* par protocole (SSL VPN, OpenVPN, L2TP/IPsec, PPTP, SSTP). Lus seulement si le routeur propose les APIs ; les champs qui ressemblent à des secrets sont retirés des sessions.
 
