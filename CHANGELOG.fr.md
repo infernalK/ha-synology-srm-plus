@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Français**
 
+## Non publié
+
+- Serveur VPN Plus (issue #1) : un capteur *Connexions VPN* (nombre d'utilisateurs connectés, sessions en attribut, hors historique), un capteur binaire *Serveur VPN <protocole> activé* et un capteur *Clients <protocole>* par protocole (SSL VPN, OpenVPN, L2TP/IPsec, PPTP, SSTP). Lus seulement si le routeur propose les APIs ; les champs qui ressemblent à des secrets sont retirés des sessions.
+
 ## 0.6.2
 
 - Carte clients : `groups: [5G]` couvre maintenant aussi `5G-1` et `5G-2` sur les modèles tri-bande (avant, aucun client n'apparaissait). Les noms exacts comme `5G-2` ciblent toujours une seule radio.

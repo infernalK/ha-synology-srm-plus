@@ -24,6 +24,7 @@ from .coordinator import SrmCoordinator
 from .helpers import _dig, _find, _nodes, port_label
 from .sensors_safe import safe_profiles, safe_schedule
 from .sensors_security import _sessions
+from .sensors_vpn import vpn_service, vpn_services
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -148,6 +149,26 @@ def _descriptions(data: dict[str, Any]) -> list[SrmBinaryDescription]:
                 placeholders={"profile": str(name)},
                 value_fn=lambda d, p=pid: bool(safe_schedule(d, p).get("blocktime_current")),
                 attrs_fn=lambda d, p=pid: _block_attrs(d, p),
+            )
+        )
+    for proto, label, _ in vpn_services(data):
+        out.append(
+            SrmBinaryDescription(
+                key=f"vpn_server_{proto}",
+                translation_key="vpn_server",
+                placeholders={"protocol": label},
+                entity_category=EntityCategory.DIAGNOSTIC,
+                value_fn=lambda d, p=proto: (
+                    bool(vpn_service(d, p).get("enable")) if "enable" in vpn_service(d, p) else None
+                ),
+                attrs_fn=lambda d, p=proto: {
+                    k: v
+                    for k, v in (
+                        ("port", vpn_service(d, p).get("port")),
+                        ("clients", vpn_service(d, p).get("client_num")),
+                    )
+                    if v is not None
+                },
             )
         )
     return out

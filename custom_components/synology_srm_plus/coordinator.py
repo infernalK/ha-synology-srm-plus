@@ -267,6 +267,17 @@ ENDPOINTS: dict[str, tuple[str, Callable[[synology_srm.Client], Any], int]] = {
         _raw("SYNO.SafeAccess.AccessControl.Profile.Schedule"),
         5,
     ),
+    # VPN Plus server: who is connected, and which protocols are on.
+    "vpn_connections": (
+        "SYNO.VPNPlus.Connectivity",
+        _raw("SYNO.VPNPlus.Connectivity", "list"),
+        1,
+    ),
+    "vpn_sslvpn": ("SYNO.VPNPlus.Service.SSLVPN", _raw("SYNO.VPNPlus.Service.SSLVPN"), 5),
+    "vpn_openvpn": ("SYNO.VPNPlus.Service.OpenVPN", _raw("SYNO.VPNPlus.Service.OpenVPN"), 5),
+    "vpn_l2tp": ("SYNO.VPNPlus.Service.L2TP", _raw("SYNO.VPNPlus.Service.L2TP"), 5),
+    "vpn_pptp": ("SYNO.VPNPlus.Service.PPTP", _raw("SYNO.VPNPlus.Service.PPTP"), 5),
+    "vpn_sstp": ("SYNO.VPNPlus.Service.SSTP", _raw("SYNO.VPNPlus.Service.SSTP"), 5),
 }
 
 # API names the explore service never calls (side effects, files, secrets, heavy).
