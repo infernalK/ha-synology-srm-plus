@@ -31,7 +31,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.14"
-      - run: pip install pytest-homeassistant-custom-component home-assistant-frontend "synology-srm>=0.2.0"
+      # habluetooth 10 removed recover_adapter, which the test harness still patches.
+      - run: pip install pytest-homeassistant-custom-component home-assistant-frontend "synology-srm>=0.2.0" "habluetooth==9.0.0"
       - run: pytest
 
   hassfest:
