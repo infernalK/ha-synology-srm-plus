@@ -494,6 +494,10 @@ class SynologySrmRouterCard extends SrmBaseCard {
       })
       .join('');
 
+    // `hidden_sections` removes whole blocks; the header is always shown
+    const hidden = new Set([].concat(this._config.hidden_sections || []));
+    const show = (section, html) => (hidden.has(section) ? '' : html);
+
     return `
       <ha-card>
         <div class="head">
@@ -501,15 +505,16 @@ class SynologySrmRouterCard extends SrmBaseCard {
           <div><div class="title">${esc(this._config.title || deviceName || (model ? model.state : t.router))}</div><div class="sub">${esc(sub)}</div></div>
           <div class="badges">${badges}</div>
         </div>
-        <div class="gauges">${gauge(t.cpu, first('cpu_usage'), 60, 85)}${gauge(t.memory, first('memory_usage'), 70, 90)}${gauge(t.swap, first('swap_usage'), 40, 70)}</div>
-        ${load.length ? `<div class="sub" style="text-align:center;margin-top:4px" data-entity="${esc(load[0].entity_id)}">${esc(t.load)} ${load.map((s) => Number(s.state).toFixed(2)).join(' · ')}</div>` : ''}
-        ${routerTile || trafficTiles ? `<h3>${esc(t.traffic)}</h3><div class="grid">${routerTile}${trafficTiles}</div>` : ''}
-        ${networkTiles ? `<h3>${esc(t.traffic_networks)}</h3><div class="grid">${networkTiles}</div>` : ''}
-        ${wifiTiles ? `<h3>${esc(t.wifi)}</h3><div class="grid">${wifiTiles}</div>` : ''}
-        ${nodeTiles ? `<h3>${esc(t.nodes)}</h3><div class="grid">${nodeTiles}</div>` : ''}
-        <h3>${esc(t.network)}</h3>
-        <div class="grid">${tile(t.external, ext4)}${tile('IPv6', ext6)}${tile(t.mode, mode)}${tile(t.offline_clients, first('clients_offline'))}${links}</div>${portSpeeds ? `<h3>${esc(t.ports)}</h3>${portSpeeds}` : ''}
-        ${usb || storage ? `<h3>${esc(t.storage)}</h3><div class="grid">${usb}${storage}</div>` : ''}
+        ${show('gauges', `<div class="gauges">${gauge(t.cpu, first('cpu_usage'), 60, 85)}${gauge(t.memory, first('memory_usage'), 70, 90)}${gauge(t.swap, first('swap_usage'), 40, 70)}</div>`)}
+        ${show('load', load.length ? `<div class="sub" style="text-align:center;margin-top:4px" data-entity="${esc(load[0].entity_id)}">${esc(t.load)} ${load.map((s) => Number(s.state).toFixed(2)).join(' · ')}</div>` : '')}
+        ${show('traffic', routerTile || trafficTiles ? `<h3>${esc(t.traffic)}</h3><div class="grid">${routerTile}${trafficTiles}</div>` : '')}
+        ${show('networks', networkTiles ? `<h3>${esc(t.traffic_networks)}</h3><div class="grid">${networkTiles}</div>` : '')}
+        ${show('wifi', wifiTiles ? `<h3>${esc(t.wifi)}</h3><div class="grid">${wifiTiles}</div>` : '')}
+        ${show('access_points', nodeTiles ? `<h3>${esc(t.nodes)}</h3><div class="grid">${nodeTiles}</div>` : '')}
+        ${show('network', `<h3>${esc(t.network)}</h3>
+        <div class="grid">${tile(t.external, ext4)}${tile('IPv6', ext6)}${tile(t.mode, mode)}${tile(t.offline_clients, first('clients_offline'))}${links}</div>`)}
+        ${show('ports', portSpeeds ? `<h3>${esc(t.ports)}</h3>${portSpeeds}` : '')}
+        ${show('storage', usb || storage ? `<h3>${esc(t.storage)}</h3><div class="grid">${usb}${storage}</div>` : '')}
         <div class="sub" style="text-align:right;opacity:.5;font-size:.7em;margin-top:8px">cards v${CARDS_VERSION} · ${all('node_status').length} nodes · ${all('port_speed').length} ports</div>
       </ha-card>`;
   }
@@ -981,18 +986,21 @@ class SynologySrmTrackersCard extends SrmBaseCard {
 
 /* ------------------------------------------------------------------ visual editors */
 
+// Router card sections that `hidden_sections` can hide, in display order.
+const ROUTER_SECTIONS = ['gauges', 'load', 'traffic', 'networks', 'wifi', 'access_points', 'network', 'ports', 'storage'];
+
 const EDITOR_LABELS = {
   en: {
     title: 'Title', device_id: 'Router (optional, if you have several)', traffic_by: 'Client traffic per',
     both: 'Wi-Fi band and Wi-Fi network', bands: 'Wi-Fi band', networks: 'Wi-Fi network',
     filter_by: 'Filters shown', f_both: 'Connection and Wi-Fi network', f_connection: 'Connection (band, wired)', f_network: 'Wi-Fi network', sort_by: 'Sort by', groups: 'Show only these connections', max_height: 'Maximum height (px)',
-    networks_by_band: 'Split each Wi-Fi network per band', show_offline: 'Show the offline clients', show_unlinked_ports: 'Show ports with no link', show_admin_sessions: 'Show the admin sign-in history', hide_expired_sessions: 'Hide expired admin sign-ins', show_blocked_ips: 'Show the list of blocked IPs', download: 'Download', upload: 'Upload', signal: 'Signal', name: 'Name', last_seen: 'Last seen',
+    networks_by_band: 'Split each Wi-Fi network per band', show_offline: 'Show the offline clients', show_unlinked_ports: 'Show ports with no link', hidden_sections: 'Hidden sections', s_gauges: 'CPU, memory and swap gauges', s_load: 'Load average', s_traffic: 'Client traffic', s_networks: 'Traffic per Wi-Fi network', s_wifi: 'Wi-Fi bands', s_access_points: 'Wi-Fi access points', s_network: 'Network', s_ports: 'Ports', s_storage: 'Storage', show_admin_sessions: 'Show the admin sign-in history', hide_expired_sessions: 'Hide expired admin sign-ins', show_blocked_ips: 'Show the list of blocked IPs', download: 'Download', upload: 'Upload', signal: 'Signal', name: 'Name', last_seen: 'Last seen',
   },
   fr: {
     title: 'Titre', device_id: 'Routeur (facultatif, si vous en avez plusieurs)', traffic_by: 'Trafic des clients par',
     both: 'Bande Wi-Fi et réseau Wi-Fi', bands: 'Bande Wi-Fi', networks: 'Réseau Wi-Fi',
     filter_by: 'Filtres affichés', f_both: 'Connexion et réseau Wi-Fi', f_connection: 'Connexion (bande, filaire)', f_network: 'Réseau Wi-Fi', sort_by: 'Trier par', groups: 'Afficher seulement ces connexions', max_height: 'Hauteur maximale (px)',
-    networks_by_band: 'Séparer chaque réseau Wi-Fi par bande', show_offline: 'Afficher les clients hors ligne', show_unlinked_ports: 'Afficher les ports sans lien', show_admin_sessions: "Afficher l'historique des connexions d'administration", hide_expired_sessions: "Masquer les connexions admin expirées", show_blocked_ips: 'Afficher la liste des IP bloquées', download: 'Téléchargement', upload: 'Envoi', signal: 'Signal', name: 'Nom', last_seen: 'Dernière connexion',
+    networks_by_band: 'Séparer chaque réseau Wi-Fi par bande', show_offline: 'Afficher les clients hors ligne', show_unlinked_ports: 'Afficher les ports sans lien', hidden_sections: 'Sections masquées', s_gauges: 'Jauges CPU, mémoire et swap', s_load: 'Charge moyenne', s_traffic: 'Trafic des clients', s_networks: 'Trafic par réseau Wi-Fi', s_wifi: 'Bandes Wi-Fi', s_access_points: "Points d'accès Wi-Fi", s_network: 'Réseau', s_ports: 'Ports', s_storage: 'Stockage', show_admin_sessions: "Afficher l'historique des connexions d'administration", hide_expired_sessions: "Masquer les connexions admin expirées", show_blocked_ips: 'Afficher la liste des IP bloquées', download: 'Téléchargement', upload: 'Envoi', signal: 'Signal', name: 'Nom', last_seen: 'Dernière connexion',
   },
 };
 
@@ -1000,7 +1008,7 @@ function editorSchema(kind, L) {
   const choice = (name, pairs) => ({ name, selector: { select: { mode: 'dropdown', options: pairs.map(([value, label]) => ({ value, label })) } } });
   const base = [{ name: 'title', selector: { text: {} } }, { name: 'device_id', selector: { device: { integration: PLATFORM } } }];
   if (kind === 'router') {
-    return [...base, choice('traffic_by', [['both', L.both], ['bands', L.bands], ['networks', L.networks]]), { name: 'networks_by_band', selector: { boolean: {} } }, { name: 'show_unlinked_ports', selector: { boolean: {} } }];
+    return [...base, choice('traffic_by', [['both', L.both], ['bands', L.bands], ['networks', L.networks]]), { name: 'networks_by_band', selector: { boolean: {} } }, { name: 'show_unlinked_ports', selector: { boolean: {} } }, { name: 'hidden_sections', selector: { select: { multiple: true, mode: 'list', options: ROUTER_SECTIONS.map((value) => ({ value, label: L[`s_${value}`] })) } } }];
   }
   if (kind === 'clients') {
     return [

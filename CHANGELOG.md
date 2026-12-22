@@ -2,6 +2,10 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
+## Unreleased
+
+- Router card: `hidden_sections` hides whole blocks (gauges, load, traffic, traffic per Wi-Fi network, Wi-Fi bands, access points, network, ports, storage), also from the visual editor (issue #2). Entities are not touched.
+
 ## 0.7.0
 
 - VPN Plus server (issue #1): a *VPN connections* sensor (number of connected users, with the sessions as an attribute, kept out of the history), one *VPN server <protocol> enabled* binary sensor and one *<protocol> clients* sensor per protocol (SSL VPN, OpenVPN, L2TP/IPsec, PPTP, SSTP). Read only if the router offers the APIs; fields that look like secrets are dropped from the sessions.
