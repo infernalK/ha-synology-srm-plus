@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · **Français**
 
-## Non publié
+## 0.9.0
 
 - Firmware (issue #2) : une entité *Mise à jour SRM* s'active quand le routeur annonce une version de SRM plus récente. Elle fait la même vérification en lecture seule que la page de mise à jour de SRM, toutes les 6 heures ; rien n'est téléchargé ni installé, et il n'y a pas de bouton d'installation. Testée sur un routeur à jour uniquement : la réponse en cas de mise à jour disponible a été lue dans le code de l'interface SRM.
 
