@@ -2,6 +2,10 @@
 
 [English](CHANGELOG.md) · **Français**
 
+## Non publié
+
+- Firmware (issue #2) : une entité *Mise à jour SRM* s'active quand le routeur annonce une version de SRM plus récente. Elle fait la même vérification en lecture seule que la page de mise à jour de SRM, toutes les 6 heures ; rien n'est téléchargé ni installé, et il n'y a pas de bouton d'installation. Testée sur un routeur à jour uniquement : la réponse en cas de mise à jour disponible a été lue dans le code de l'interface SRM.
+
 ## 0.8.0
 
 - Carte routeur : `hidden_sections` masque des blocs entiers (jauges, charge, trafic, trafic par réseau Wi-Fi, bandes Wi-Fi, points d'accès, réseau, ports, stockage), aussi depuis l'éditeur visuel (issue #2). Les entités ne sont pas touchées.

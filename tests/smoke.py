@@ -69,6 +69,7 @@ DATA = {
         {"has_link": True, "link_speed": 1000, "port": "wp1"},
         {"has_link": True, "link_speed": 1000, "port": "lp1"},
         {"has_link": False, "link_speed": 0, "port": "lp3"}]}]},
+    "firmware_check": {"available": False, "over_version": False},
     "usb_volumes": {"volumes": [{"id": "U2/usbshare", "status": "normal", "total": 29003.15, "used": 4566.39}]},
     "tps_trends": {"begin": "2026-10-14 09:00:00", "end": "2026-10-21 13:33:44", "trends": [
         {"begin": "2026-10-21 01:00:00", "end": "2026-10-21 09:00:00", "high": 0, "low": 1, "medium": 0, "total": 1},

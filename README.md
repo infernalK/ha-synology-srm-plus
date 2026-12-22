@@ -19,6 +19,7 @@ Developed and tested on an **RT2600ac (SRM 1.3.2)**. The built-in `synology_srm`
 | Group | Entities |
 |---|---|
 | Router | status, uptime, firmware, model, **real throughput** (rx / tx, including hardware-accelerated traffic), connected devices; the same for each **other node** (Wi-Fi access point / repeater such as an MR2200ac): status, uptime, firmware, model, connected devices, throughput |
+| Firmware | an **update** entity that says when SRM offers a newer version (checked every 6 hours; it has no install button, updating stays in SRM) |
 | CPU / memory | CPU usage, user / system share, load average (1 / 5 / 15 min), memory and swap usage, memory details (diagnostic) |
 | Clients | online clients, **one sensor per connection** (Wi-Fi 2.4G, Wi-Fi 5G, Wired) whose attributes list every attached client, **offline clients with their last connection**, client download / upload (total and per connection) |
 | Wi-Fi | per band: channel, throughput, average signal, client count; width / power / mode as attributes. **Per Wi-Fi network** (the SRM profile, for example *IOT*): client count (with the bands and SSIDs in use) and download / upload |
