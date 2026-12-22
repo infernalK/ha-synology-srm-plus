@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · **Français**
 
-## Non publié
+## 0.8.0
 
 - Carte routeur : `hidden_sections` masque des blocs entiers (jauges, charge, trafic, trafic par réseau Wi-Fi, bandes Wi-Fi, points d'accès, réseau, ports, stockage), aussi depuis l'éditeur visuel (issue #2). Les entités ne sont pas touchées.
 

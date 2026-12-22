@@ -2,7 +2,7 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
-## Unreleased
+## 0.8.0
 
 - Router card: `hidden_sections` hides whole blocks (gauges, load, traffic, traffic per Wi-Fi network, Wi-Fi bands, access points, network, ports, storage), also from the visual editor (issue #2). Entities are not touched.
 
