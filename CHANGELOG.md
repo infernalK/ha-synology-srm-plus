@@ -2,7 +2,7 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
-## Unreleased
+## 0.9.0
 
 - Firmware (issue #2): an *SRM update* entity turns on when the router says a newer SRM is available. It makes the same read-only check as SRM's update page, every 6 hours; nothing is downloaded or installed, and there is no install button. Tested on an up-to-date router only: the answer for an available update was read from SRM's own interface code.
 
