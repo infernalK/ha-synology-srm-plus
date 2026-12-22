@@ -446,6 +446,7 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch router data from SRM."""
 
     config_entry: ConfigEntry
+    _firmware: str | None = None  # to check for updates again after an upgrade
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize."""
@@ -464,7 +465,6 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._poll = 0
         self._warned: set[str] = set()
         self._cache: dict[str, Any] = {}
-        self._firmware: str | None = None  # to check for updates again after an upgrade
         # Endpoints whose answer lacked its key: what was tried, and the version that worked.
         self.probes: dict[str, Any] = {}
         self._versions: dict[str, int] = {}
