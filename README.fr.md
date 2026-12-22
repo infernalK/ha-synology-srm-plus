@@ -69,6 +69,7 @@ type: custom:synology-srm-router-card     # jauges, trafic, bandes, points d'acc
 networks_by_band: true                    # facultatif : une tuile par réseau Wi-Fi et par bande (« IOT · 2.4G ») au lieu d'une par réseau (défaut : false)
 show_unlinked_ports: false                 # facultatif : masque les ports Ethernet sans lien (défaut : true)
 traffic_by: both         # facultatif : trafic des clients par bande Wi-Fi (bands), par réseau Wi-Fi comme IOT (networks) ou les deux (défaut) ; deux sections séparées
+hidden_sections: [load, storage]   # facultatif : blocs à masquer : gauges, load, traffic, networks, wifi, access_points, network, ports, storage (défaut : aucun)
 ```
 
 ```yaml
