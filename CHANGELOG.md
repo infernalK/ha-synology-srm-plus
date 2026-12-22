@@ -2,6 +2,10 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
+## Unreleased
+
+- Firmware (issue #2): an *SRM update* entity turns on when the router says a newer SRM is available. It makes the same read-only check as SRM's update page, every 6 hours; nothing is downloaded or installed, and there is no install button. Tested on an up-to-date router only: the answer for an available update was read from SRM's own interface code.
+
 ## 0.8.0
 
 - Router card: `hidden_sections` hides whole blocks (gauges, load, traffic, traffic per Wi-Fi network, Wi-Fi bands, access points, network, ports, storage), also from the visual editor (issue #2). Entities are not touched.

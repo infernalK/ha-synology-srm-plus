@@ -198,3 +198,28 @@ async def test_unknown_model_falls_back_to_the_host(hass: HomeAssistant) -> None
     """A router that does not say its model keeps the address as its name."""
     result = await _start_flow(hass, "192.0.2.9", model=None)
     assert result["title"] == "192.0.2.9"
+
+
+async def test_firmware_update_follows_the_router_check(
+    hass: HomeAssistant, entry: MockConfigEntry, router: dict[str, Any]
+) -> None:
+    """Off when up to date, on when SRM offers one, unknown without an answer; no install."""
+    await _setup(hass, entry)
+    entity_id = _entity(hass, entry, "update", "firmware_update")
+    state = hass.states.get(entity_id)
+    assert state.state == "off"
+    assert state.attributes["latest_version"] == state.attributes["installed_version"] == "SRM 1.3.1"
+    assert state.attributes["supported_features"] == 0
+
+    router["data"]["firmware_check"] = {"available": True, "version": "SRM 1.3.1 Update 1"}
+    await _refresh(hass, entry)
+    state = hass.states.get(entity_id)
+    assert state.state == "on" and state.attributes["latest_version"] == "SRM 1.3.1 Update 1"
+
+    router["data"]["firmware_check"] = {"available": True}
+    await _refresh(hass, entry)
+    assert hass.states.get(entity_id).state == "on"
+
+    router["data"]["firmware_check"] = None
+    await _refresh(hass, entry)
+    assert hass.states.get(entity_id).state == "unknown"

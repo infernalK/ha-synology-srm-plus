@@ -35,6 +35,11 @@
     }
   },
   "entity": {
+    "update": {
+      "firmware_update": {
+        "name": "Mise à jour SRM"
+      }
+    },
     "sensor": {
       "cpu_usage": {
         "name": "Utilisation CPU"

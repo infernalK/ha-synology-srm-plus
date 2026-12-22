@@ -175,6 +175,13 @@ ENDPOINTS: dict[str, tuple[str, Callable[[synology_srm.Client], Any], int]] = {
         _raw("SYNO.Mesh.Network.EthPortInfo"),
         3,
     ),
+    # Is a newer SRM available? The same check as SRM's update page; it downloads and
+    # installs nothing. It probably asks Synology's servers, so only every 6 hours.
+    "firmware_check": (
+        "SYNO.Mesh.Upgrade.Patch",
+        _raw("SYNO.Mesh.Upgrade.Patch", "check", version=2),
+        360,
+    ),
     # USB storage
     "usb_volumes": ("SYNO.DSM.Volume", _raw("SYNO.DSM.Volume", "list"), 5),
     # Security
@@ -439,6 +446,7 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch router data from SRM."""
 
     config_entry: ConfigEntry
+    _firmware: str | None = None  # to check for updates again after an upgrade
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize."""
@@ -818,9 +826,13 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._cache[key] = result
             else:
                 failures += 1
+                if key == "firmware_check":
+                    # keep the last answer: do not ask again every minute
+                    self._cache[key] = result
         if outcomes and failures == len(outcomes):
             raise UpdateFailed("All SRM calls failed")
         self._poll += 1
+        self._recheck_after_upgrade(results)
         normalized = normalize_clients(
             results.get("clients"), results.get("wifi_devices"), results.get("traffic_live")
         )
@@ -834,6 +846,14 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             failures,
         )
         return results
+
+    def _recheck_after_upgrade(self, results: dict[str, Any]) -> None:
+        """Forget the last update check once the router runs another firmware."""
+        nodes = (results.get("system_info") or {}).get("nodes") or []
+        firmware = next((n.get("firmware_ver") for n in nodes if n.get("node_id") == 0), None)
+        if firmware and self._firmware and firmware != self._firmware:
+            self._cache.pop("firmware_check", None)
+        self._firmware = firmware or self._firmware
 
     @staticmethod
     def _name_network_profiles(results: dict[str, Any]) -> None:
