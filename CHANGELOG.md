@@ -2,6 +2,11 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
+## 0.9.1
+
+- Fixed: the integration could stop reading the router for good, without any error, when the router restarted or a cable was pulled while a request was pending (sensors and presence stayed frozen until a reload). Every request now gives up after 30 seconds, the entities show as unavailable while the router does not answer, and reading resumes by itself.
+- A session the router no longer knows (error 119) now leads to a new login.
+
 ## 0.9.0
 
 - Firmware (issue #2): an *SRM update* entity turns on when the router says a newer SRM is available. It makes the same read-only check as SRM's update page, every 6 hours; nothing is downloaded or installed, and there is no install button. Tested on an up-to-date router only: the answer for an available update was read from SRM's own interface code.
