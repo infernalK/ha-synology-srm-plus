@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) · **Français**
 
+## 0.9.1
+
+- Corrigé : l'intégration pouvait cesser définitivement de lire le routeur, sans aucune erreur, quand le routeur redémarrait ou qu'un câble était débranché pendant une requête (capteurs et présence figés jusqu'à un rechargement). Chaque requête abandonne maintenant au bout de 30 secondes, les entités passent en indisponible tant que le routeur ne répond pas, et la lecture reprend d'elle-même.
+- Une session que le routeur ne connaît plus (erreur 119) provoque maintenant une reconnexion.
+
 ## 0.9.0
 
 - Firmware (issue #2) : une entité *Mise à jour SRM* s'active quand le routeur annonce une version de SRM plus récente. Elle fait la même vérification en lecture seule que la page de mise à jour de SRM, toutes les 6 heures ; rien n'est téléchargé ni installé, et il n'y a pas de bouton d'installation. Testée sur un routeur à jour uniquement : la réponse en cas de mise à jour disponible a été lue dans le code de l'interface SRM.

@@ -11,8 +11,10 @@ import re
 import time
 from typing import Any
 
+import requests
 import synology_srm
-from synology_srm.http import SynologyException
+import synology_srm.http
+from synology_srm.http import SynologyError, SynologyException
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import (
@@ -42,6 +44,8 @@ CHECK_CALLS = (
     ("SYNO.Mesh.System.Info", "get"),
 )
 PARALLEL_CALLS = 3  # simultaneous requests to the router
+REQUEST_TIMEOUT = 30  # seconds without an answer before a request is given up
+SESSION_UNKNOWN = 119  # "SID not found", which the library does not log in again for
 
 
 # Answers that must hold this key; if one doesn't, the call is probed (see _verify_answer).
@@ -389,6 +393,25 @@ def redact(value: Any) -> Any:
     return value
 
 
+class _RequestsWithTimeout:
+    """The requests module as synology-srm sees it, with a timeout on every read.
+
+    The library calls requests.get without one: a router that restarts or a cable
+    pulled while a request is pending would then block it for ever, and with it the
+    polling, without any error.
+    """
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(requests, name)
+
+    def get(self, url: str, **kwargs: Any) -> requests.Response:
+        kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+        return requests.get(url, **kwargs)
+
+
+synology_srm.http.requests = _RequestsWithTimeout()
+
+
 def build_client(data: dict[str, Any]) -> synology_srm.Client:
     """Create a (blocking) SRM client from config entry data."""
     client = synology_srm.Client(
@@ -436,7 +459,16 @@ def _isolate_call_params(http: Any) -> None:
     original = http.call
 
     def call(endpoint: str, api: str, method: str, version: int = 1, params: dict | None = None, **kwargs: Any) -> Any:
-        return original(endpoint, api, method, version, params=dict(params or {}), **kwargs)
+        def ask() -> Any:
+            return original(endpoint, api, method, version, params=dict(params or {}), **kwargs)
+
+        try:
+            return ask()
+        except SynologyError as err:
+            if err.code != SESSION_UNKNOWN or not kwargs.get("restricted", True):
+                raise
+            http.sid = None  # the router forgot the session: log in again, once
+            return ask()
 
     http.original_call = original  # kept for check_parallel, which shows what the library does on its own
     http.call = call
@@ -447,6 +479,7 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     config_entry: ConfigEntry
     _firmware: str | None = None  # to check for updates again after an upgrade
+    _unanswered = 0  # requests in a row that got no answer at all
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
         """Initialize."""
@@ -574,14 +607,18 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     def _load_available_apis(self) -> None:
         """Read (once) the API names offered by the router."""
-        self._apis_loaded = True
         try:
             apis = self.client.base.query_info()
+        except requests.RequestException as err:
+            # Not an answer about the APIs: ask again at the next update.
+            raise UpdateFailed(f"The router does not answer: {safe_error(err)}") from err
         except Exception as err:  # noqa: BLE001
+            self._apis_loaded = True
             _LOGGER.warning(
                 "SRM query_info failed, assuming all APIs exist: %s", safe_error(err)
             )
             return
+        self._apis_loaded = True
         if isinstance(apis, dict):
             self._api_info = apis
             self._available_apis = set(apis)
@@ -711,6 +748,9 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self, key: str, api: str, call: Any, warn: bool = True
     ) -> tuple[str, Any, bool]:
         """Call one endpoint; return (key, result, ok). Never raises."""
+        if self._unanswered >= PARALLEL_CALLS:
+            # The router is gone: waiting out every other call would take minutes.
+            return key, self._cache.get(key), False
         try:
             if getattr(call, "raw", False):
                 result = call(self.client, endpoint=self._endpoint(api))
@@ -721,7 +761,15 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 # for it: the first call wakes it up and comes back empty.
                 time.sleep(2)
                 result = call(self.client)
+        except requests.RequestException as err:
+            self._unanswered += 1
+            if warn:
+                self._warn_once(
+                    key, "SRM call %s (%s) got no answer: %s", key, api, safe_error(err)
+                )
+            return key, self._cache.get(key), False
         except SynologyException as err:
+            self._unanswered = 0
             if warn:
                 self._warn_once(
                     key, "SRM call %s (%s) failed: %s", key, api, safe_error(err)
@@ -733,6 +781,7 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                     key, "SRM call %s (%s) crashed: %s", key, api, safe_error(err)
                 )
             return key, self._cache.get(key), False
+        self._unanswered = 0
         return key, result, True
 
     def _verify_answer(self, key: str, api: str, result: Any) -> Any:
@@ -784,6 +833,7 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         then shared by the other calls.
         """
         started = time.monotonic()
+        self._unanswered = 0
         if not self._apis_loaded:
             self._load_available_apis()
         results: dict[str, Any] = {}
@@ -803,6 +853,8 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         outcomes: list[tuple[str, Any, bool]] = []
         if due:
             outcomes.append(self._call_endpoint(*due[0], warn=False))
+            if self._unanswered:
+                raise UpdateFailed("The router does not answer")
             rest = due[1:]
             if rest:
                 with ThreadPoolExecutor(max_workers=PARALLEL_CALLS) as pool:
@@ -815,6 +867,8 @@ class SrmCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             outcomes = [
                 o if o[2] else self._call_endpoint(*by_key[o[0]]) for o in outcomes
             ]
+            if self._unanswered >= PARALLEL_CALLS:
+                raise UpdateFailed("The router stopped answering")
         apis = {k: a for k, a, _ in due}
         outcomes = [
             (k, self._verify_answer(k, apis[k], r) if ok else r, ok) for k, r, ok in outcomes
