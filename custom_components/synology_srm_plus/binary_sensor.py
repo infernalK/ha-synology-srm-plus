@@ -165,7 +165,7 @@ def _descriptions(data: dict[str, Any]) -> list[SrmBinaryDescription]:
                     k: v
                     for k, v in (
                         ("port", vpn_service(d, p).get("port")),
-                        ("clients", vpn_service(d, p).get("client_num")),
+                        ("max_connections", vpn_service(d, p).get("client_num")),
                     )
                     if v is not None
                 },

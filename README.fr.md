@@ -111,7 +111,7 @@ Chaque carte a un **éditeur visuel** (modifier la carte dans le tableau de bord
 
 ### Compte du routeur
 
-Utilisez un compte **administrateur** du routeur (un compte dédié comme `ha` est recommandé). Le port par défaut est `8001` ; le certificat est généralement auto-signé, donc *Vérifier le certificat SSL* est désactivé par défaut.
+Utilisez un compte **administrateur** du routeur (un compte dédié comme `ha` est recommandé), **sans authentification à deux facteurs** : l'intégration ne peut pas saisir le code. Le port par défaut est `8001` ; le certificat est généralement auto-signé, donc *Vérifier le certificat SSL* est désactivé par défaut.
 
 ## Unités et réserves
 

@@ -2,6 +2,12 @@
 
 **English** · [Français](CHANGELOG.fr.md)
 
+## 0.9.2
+
+- Fixed: the *<protocol> clients* VPN sensors showed the maximum number of simultaneous connections set in SRM, not the connected clients. They are now named *Max <protocol> connections* (entity ids already created do not change), and the `clients` attribute of the *VPN server <protocol> enabled* binary sensors is now `max_connections`. Connected users are counted by the *VPN connections* sensor.
+- Setup: the form and the documentation now say that the account must not use two-factor authentication.
+- Setup: after a failed attempt, the form keeps what was typed (except the password) instead of going back to `admin`.
+
 ## 0.9.1
 
 - Fixed: the integration could stop reading the router for good, without any error, when the router restarted or a cable was pulled while a request was pending (sensors and presence stayed frozen until a reload). Every request now gives up after 30 seconds, the entities show as unavailable while the router does not answer, and reading resumes by itself.

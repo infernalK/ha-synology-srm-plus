@@ -3,6 +3,7 @@
     "step": {
       "user": {
         "title": "Synology SRM router",
+        "description": "Use an administrator account without two-factor authentication (a dedicated one is recommended).",
         "data": {
           "host": "Host",
           "username": "Username",
@@ -26,7 +27,7 @@
       }
     },
     "error": {
-      "invalid_auth": "Invalid credentials (the account must be an administrator)",
+      "invalid_auth": "Sign-in failed. Check the credentials; the account must be an administrator without two-factor authentication",
       "cannot_connect": "Unable to connect to the router"
     },
     "abort": {
@@ -249,7 +250,7 @@
         "name": "VPN connections"
       },
       "vpn_clients": {
-        "name": "{protocol} clients"
+        "name": "Max {protocol} connections"
       }
     },
     "binary_sensor": {
