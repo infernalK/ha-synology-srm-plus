@@ -2,7 +2,7 @@
 
 [English](CHANGELOG.md) · **Français**
 
-## Non publié
+## 0.9.2
 
 - Corrigé : les capteurs VPN *Clients <protocole>* affichaient le nombre maximum de connexions simultanées réglé dans SRM, et non les clients connectés. Ils s'appellent désormais *Connexions max <protocole>* (les identifiants d'entités déjà créés ne changent pas), et l'attribut `clients` des capteurs binaires *Serveur VPN <protocole> activé* devient `max_connections`. Les utilisateurs connectés sont comptés par le capteur *Connexions VPN*.
 - Installation : le formulaire et la documentation précisent que le compte ne doit pas utiliser l'authentification à deux facteurs.
