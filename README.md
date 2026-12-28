@@ -111,7 +111,7 @@ Every card has a **visual editor** (edit the card in the dashboard): title, rout
 
 ### Router account
 
-Use an **administrator** account on the router (a dedicated one such as `ha` is recommended). Default port is `8001`; the certificate is usually self-signed, so *Verify SSL* is off by default.
+Use an **administrator** account on the router (a dedicated one such as `ha` is recommended), **without two-factor authentication**: the integration cannot enter the code. Default port is `8001`; the certificate is usually self-signed, so *Verify SSL* is off by default.
 
 ## Units and caveats
 

@@ -61,6 +61,11 @@ def _router_model(client: Any) -> str | None:
     return None
 
 
+def _typed(user_input: dict[str, Any] | None) -> dict[str, Any]:
+    """What to put back in the form after a failed attempt: everything but the password."""
+    return {k: v for k, v in (user_input or {}).items() if k != CONF_PASSWORD}
+
+
 class SrmOptionsFlow(OptionsFlowWithReload):
     """Handle the options: presence entities and Safe Access."""
 
@@ -210,7 +215,9 @@ class SrmConfigFlow(ConfigFlow, domain=DOMAIN):
             }
         )
         return self.async_show_form(
-            step_id="reconfigure", data_schema=schema, errors=errors
+            step_id="reconfigure",
+            data_schema=self.add_suggested_values_to_schema(schema, _typed(user_input)),
+            errors=errors,
         )
 
     async def async_step_user(
@@ -237,4 +244,8 @@ class SrmConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Required(CONF_VERIFY_SSL, default=DEFAULT_VERIFY_SSL): bool,
             }
         )
-        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
+        return self.async_show_form(
+            step_id="user",
+            data_schema=self.add_suggested_values_to_schema(schema, _typed(user_input)),
+            errors=errors,
+        )

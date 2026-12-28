@@ -76,6 +76,8 @@ def _vpn_descriptions(data: dict[str, Any]) -> list[SrmSensorDescription]:
                 attrs_fn=lambda d: {"sessions": vpn_sessions(d)},
             )
         )
+    # client_num is the configured limit of simultaneous connections, not who is connected
+    # (that is the vpn_connections sensor). The key keeps its old name: it is the unique id.
     for proto, label, _ in vpn_services(data):
         out.append(
             SrmSensorDescription(

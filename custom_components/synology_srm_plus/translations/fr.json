@@ -3,6 +3,7 @@
     "step": {
       "user": {
         "title": "Routeur Synology SRM",
+        "description": "Utilisez un compte administrateur sans authentification à deux facteurs (un compte dédié est recommandé).",
         "data": {
           "host": "Hôte",
           "username": "Nom d'utilisateur",
@@ -26,7 +27,7 @@
       }
     },
     "error": {
-      "invalid_auth": "Identifiants invalides (le compte doit être administrateur)",
+      "invalid_auth": "Échec de la connexion. Vérifiez les identifiants ; le compte doit être administrateur, sans authentification à deux facteurs",
       "cannot_connect": "Impossible de se connecter au routeur"
     },
     "abort": {
@@ -249,7 +250,7 @@
         "name": "Connexions VPN"
       },
       "vpn_clients": {
-        "name": "Clients {protocol}"
+        "name": "Connexions max {protocol}"
       }
     },
     "binary_sensor": {

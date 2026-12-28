@@ -2,6 +2,12 @@
 
 [English](CHANGELOG.md) · **Français**
 
+## Non publié
+
+- Corrigé : les capteurs VPN *Clients <protocole>* affichaient le nombre maximum de connexions simultanées réglé dans SRM, et non les clients connectés. Ils s'appellent désormais *Connexions max <protocole>* (les identifiants d'entités déjà créés ne changent pas), et l'attribut `clients` des capteurs binaires *Serveur VPN <protocole> activé* devient `max_connections`. Les utilisateurs connectés sont comptés par le capteur *Connexions VPN*.
+- Installation : le formulaire et la documentation précisent que le compte ne doit pas utiliser l'authentification à deux facteurs.
+- Installation : après un échec, le formulaire garde la saisie (sauf le mot de passe) au lieu de revenir à `admin`.
+
 ## 0.9.1
 
 - Corrigé : l'intégration pouvait cesser définitivement de lire le routeur, sans aucune erreur, quand le routeur redémarrait ou qu'un câble était débranché pendant une requête (capteurs et présence figés jusqu'à un rechargement). Chaque requête abandonne maintenant au bout de 30 secondes, les entités passent en indisponible tant que le routeur ne répond pas, et la lecture reprend d'elle-même.

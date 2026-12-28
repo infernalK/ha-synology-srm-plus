@@ -223,3 +223,19 @@ async def test_firmware_update_follows_the_router_check(
     router["data"]["firmware_check"] = None
     await _refresh(hass, entry)
     assert hass.states.get(entity_id).state == "unknown"
+
+
+async def test_a_failed_login_keeps_what_was_typed_but_the_password(hass: HomeAssistant) -> None:
+    """The form must not fall back to the default user name."""
+    user_input = {"host": "192.0.2.1", "username": "ha", "password": "x", "port": 8001, "ssl": True, "verify_ssl": False}
+    with patch.object(config_flow, "build_client", side_effect=OSError("unreachable")):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], user_input)
+    suggested = {
+        str(key): (key.description or {}).get("suggested_value")
+        for key in result["data_schema"].schema
+    }
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert suggested["username"] == "ha"
+    assert suggested["host"] == "192.0.2.1"
+    assert suggested["password"] is None
